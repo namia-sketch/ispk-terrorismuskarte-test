@@ -86,6 +86,9 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
   background-clip: padding-box;
   border-radius: 50%;
 }
+.region-quick{display:flex;gap:5px;width:100%;margin-bottom:5px;}
+.region-quick-btn{font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;padding:2px 7px;border:1px solid var(--border2);border-radius:4px;color:var(--muted);cursor:pointer;}
+.region-quick-btn:hover{color:var(--text);border-color:var(--muted);}
 .marker-cluster div {
   width: 30px; height: 30px; margin-left: 5px; margin-top: 5px;
   text-align: center; border-radius: 50%;
@@ -93,12 +96,8 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
   display: flex; align-items: center; justify-content: center;
   color: #fff;
 }
-.marker-cluster-small { background-color: rgba(58,123,213,.35); }
-.marker-cluster-small div { background-color: rgba(58,123,213,.75); }
-.marker-cluster-medium { background-color: rgba(224,62,62,.35); }
-.marker-cluster-medium div { background-color: rgba(224,62,62,.75); }
-.marker-cluster-large { background-color: rgba(224,62,62,.5); }
-.marker-cluster-large div { background-color: rgba(224,62,62,.9); }
+.marker-cluster div { background-color: var(--cc,#3a7bd5); border: 5px solid color-mix(in srgb, var(--cc,#3a7bd5) 35%, transparent); background-clip: padding-box; box-sizing: content-box; width:30px; height:30px; margin-left:0; margin-top:0; }
+.marker-cluster-hell div { color:#111; text-shadow:none; }
 
 /* Serie tabs */
 .serie-tabs{display:flex;gap:3px;margin-bottom:7px;}
@@ -145,7 +144,9 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
 .legend-dot{width:13px;height:13px;border-radius:50%;flex-shrink:0;border:1px solid rgba(255,255,255,.15);}
 .legend-label{font-size:12px;color:var(--text);line-height:1.4;}
 .legend-size-row{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
-.legend-size-dot{border-radius:50%;background:var(--dim);flex-shrink:0;}
+.legend-size-cell{width:26px;display:flex;justify-content:center;align-items:center;flex-shrink:0;}
+#legend-colors .legend-row,.legend-size-row{justify-content:flex-start;}
+.legend-size-dot{border-radius:50%;background:#9aa0b4;border:1.5px solid #0d0e12;flex-shrink:0;}
 .legend-collapsed{display:none;}
 .legend.collapsed .legend-body{display:none;}
 .serie-bar.visible{display:flex;}
@@ -380,12 +381,15 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
 .cat-count{font-family:var(--mono);font-size:9px;color:var(--text);}
 .export-btn{width:100%;padding:6px;background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.22);border-radius:3px;color:var(--green);font-family:var(--mono);font-size:9px;cursor:pointer;transition:all .12s;letter-spacing:.07em;margin-top:8px;}
 .export-btn:hover{background:rgba(46,204,113,.18);}
+.export-btn-open{background:transparent;border-color:rgba(255,255,255,.14);color:var(--dim);margin-top:5px;}
+.export-btn-open:hover{background:rgba(255,255,255,.06);}
+.export-btn.ueber-limit,.res-export.ueber-limit,.sel-export.ueber-limit{color:#f0b429;border-color:rgba(240,180,41,.4);background:rgba(240,180,41,.08);}
 
 .event-list{flex:1;overflow-y:auto;}
 /* Results bar + collapsible list */
 .results-bar{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);flex-shrink:0;cursor:pointer;user-select:none;transition:background .1s;}
 .results-bar:hover{background:var(--panel2);}
-.res-count{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--text);}
+.res-count{white-space:nowrap;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--text);}
 .res-controls{display:flex;align-items:center;gap:8px;}
 .res-export{font-family:var(--mono);font-size:9px;color:var(--green);cursor:pointer;background:none;border:none;letter-spacing:.05em;}
 .res-export:hover{text-decoration:underline;}
@@ -735,6 +739,9 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
       </div>
       <button class="access-request-btn" onclick="zugangsAnfrage()">
         ZUGANGSCODE ANFRAGEN — vorausgefüllte Mail an das Institut</button>
+      <div style="text-align:center;margin-top:10px;font-family:var(--mono);font-size:9px;">
+        <a href="#" style="color:var(--dim);" onclick="event.preventDefault();document.getElementById('access-overlay').style.display='none';exportGesamt();">oder: gesamten Datensatz offen herunterladen (ohne Code, ohne Auswahl)</a>
+      </div>
     </div>
     <div class="access-footer">
       Der Download ist Lizenznehmern vorbehalten. Jeder Export enthält ein Lizenz-Wasserzeichen;<br>
@@ -767,8 +774,8 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
 
 <!-- Auswahlliste: mehrere Ereignisse am (fast) selben Ort -->
 <div class="access-overlay" id="samesite-overlay" style="display:none;">
-  <div class="access-card" style="max-width:900px;display:flex;gap:0;overflow:visible;">
-    <div style="flex:1;min-width:340px;">
+  <div class="access-card" style="width:900px;max-width:96vw;height:min(560px,86vh);display:flex;gap:0;overflow:hidden;">
+    <div style="flex:1;min-width:0;overflow-y:auto;">
     <div class="access-hdr">
       <div>
         <div class="access-hdr-title">Mehrere Ereignisse an diesem Ort</div>
@@ -780,10 +787,10 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
       <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:12px;">
         Zum Vorschauen über einen Eintrag hovern — anklicken öffnet die volle Info-Kachel auf der Karte:
       </div>
-      <div id="samesite-list" style="max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+      <div id="samesite-list" style="overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
     </div>
     </div>
-    <div id="samesite-preview" style="width:340px;flex-shrink:0;border-left:1px solid var(--border);padding:14px;display:none;overflow-y:auto;max-height:70vh;">
+    <div id="samesite-preview" style="width:340px;flex-shrink:0;border-left:1px solid var(--border);padding:14px;display:block;overflow-y:auto;">
       <div id="samesite-preview-content"></div>
     </div>
   </div>
@@ -844,10 +851,16 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
       <!-- Formular fehlender Anschlag -->
       <div class="feedback-form" id="feedback-form-fehlend">
         <button class="feedback-back" onclick="backToFeedbackTypes()">← Zurück</button>
-        <label class="feedback-label">NEWSQUELLE (ZWINGEND ERFORDERLICH)</label>
-        <textarea class="feedback-textarea" id="fb-fehlend-quelle" placeholder="Link oder Name der Quelle die den Anschlag berichtet…" style="min-height:44px;"></textarea>
-        <label class="feedback-label">DETAILS ZUM ANSCHLAG</label>
-        <textarea class="feedback-textarea" id="fb-fehlend-text" placeholder="Datum, Ort, kurze Beschreibung des Ereignisses…"></textarea>
+        <label class="feedback-label">LINK ZUR NEWSQUELLE (ZWINGEND ERFORDERLICH)</label>
+        <textarea class="feedback-textarea" id="fb-fehlend-quelle" placeholder="https://… (Link zum Bericht über den Anschlag)" style="min-height:44px;"></textarea>
+        <label class="feedback-label">DATUM DES ANSCHLAGS</label>
+        <input class="feedback-textarea" id="fb-fehlend-datum" type="text" placeholder="z. B. 14.03.2026" style="min-height:0;height:34px;">
+        <label class="feedback-label">ORT / LAND</label>
+        <input class="feedback-textarea" id="fb-fehlend-ort" type="text" placeholder="Stadt, Land" style="min-height:0;height:34px;">
+        <label class="feedback-label">TERRORGRUPPE (FALLS BEKANNT)</label>
+        <input class="feedback-textarea" id="fb-fehlend-gruppe" type="text" placeholder="optional" style="min-height:0;height:34px;">
+        <label class="feedback-label">WEITERE DETAILS</label>
+        <textarea class="feedback-textarea" id="fb-fehlend-text" placeholder="Kurze Beschreibung des Ereignisses…"></textarea>
         <div class="feedback-hint">
           Für die Aufnahme muss der Anschlag der internen Terrorismusdefinition entsprechen.
           <a href="#" target="_blank">→ Codebuch / Definition ansehen</a>
@@ -975,39 +988,6 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
     </div>
   </div>
 
-  <!-- 4. Serien & Organisationen — aufklappbar -->
-  <div class="sec acc-sec" id="acc-serien">
-    <div class="acc-hdr" onclick="toggleAcc('serien')">
-      <span class="sec-label" style="margin:0;display:flex;align-items:center;gap:5px;">
-        Serien & Organisationen
-        <span onclick="event.stopPropagation();toggleHint('serien')" style="font-family:var(--mono);font-size:9px;color:var(--muted);cursor:pointer;border:1px solid var(--border);border-radius:2px;padding:0 5px;line-height:16px;">?</span>
-      </span>
-      <span class="acc-toggle-wrap">
-        <span class="acc-toggle-label" id="acc-label-serien">AUSKLAPPEN</span>
-        <span class="acc-arrow" id="acc-arrow-serien">▶</span>
-      </span>
-    </div>
-    <div class="acc-body" id="acc-body-serien">
-      <div class="ui-hint" id="hint-serien" style="display:none;">
-        <span class="ui-hint-icon">📌</span>
-        <span class="ui-hint-text">
-          <strong style="color:var(--text)">NATIONALE SERIE</strong> — gleiche Motivation, gleiches Land, 12 Monate.<br>
-          <strong style="color:var(--text)">GRUPPEN-JAHRESSERIE</strong> — eine Gruppe, 3+ Anschläge in 12 Monaten.<br>
-          <strong style="color:var(--text)">LANGZEITSERIE</strong> — gleiche Gruppe über 3+ Jahre.
-        </span>
-        <button class="ui-hint-close" onclick="toggleHint('serien')">✕</button>
-      </div>
-      <div class="serie-tabs">
-        <div class="serie-tab active" id="stab-alle"     onclick="setSerieModus('alle')">ALLE</div>
-        <div class="serie-tab"        id="stab-national" onclick="setSerieModus('national')">NATIONAL</div>
-        <div class="serie-tab"        id="stab-gruppe"   onclick="setSerieModus('gruppe')">GRUPPE</div>
-        <div class="serie-tab"        id="stab-langzeit" onclick="setSerieModus('langzeit')">LANGZEIT</div>
-      </div>
-      <input class="org-search" type="text" id="org-search" placeholder="Serie oder Organisation suchen…" oninput="renderSerieList()">
-      <div class="org-list" id="org-list"></div>
-    </div>
-  </div>
-
   <!-- 5. Abfrage-Builder — standardmäßig offen -->
   <div class="sec acc-sec" id="acc-rules">
     <div class="acc-hdr" onclick="toggleAcc('rules')">
@@ -1016,11 +996,11 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
         <span onclick="event.stopPropagation();toggleHint('rules')" style="font-family:var(--mono);font-size:9px;color:var(--muted);cursor:pointer;border:1px solid var(--border);border-radius:2px;padding:0 5px;line-height:16px;">?</span>
       </span>
       <span class="acc-toggle-wrap">
-        <span class="acc-toggle-label" id="acc-label-rules">AUSKLAPPEN</span>
-        <span class="acc-arrow" id="acc-arrow-rules">▶</span>
+        <span class="acc-toggle-label" id="acc-label-rules">EINKLAPPEN</span>
+        <span class="acc-arrow" id="acc-arrow-rules">▼</span>
       </span>
     </div>
-    <div class="acc-body" id="acc-body-rules">
+    <div class="acc-body open" id="acc-body-rules">
       <div class="ui-hint" id="hint-rules" style="display:none;">
         <span class="ui-hint-icon">💡</span>
         <span class="ui-hint-text">
@@ -1050,14 +1030,21 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
     <div id="bar-tooltip" class="bar-tooltip"></div>
     <div class="sec-label" style="margin-bottom:5px;">Nach Motivation</div>
     <div id="cat-rows" style="margin-bottom:6px;"></div>
-    <button class="export-btn" onclick="exportCSV()">↓ GEFILTERTE DATEN ALS CSV EXPORTIEREN</button>
+    <button class="export-btn" id="exp-btn-main" onclick="exportCSV()">↓ GEFILTERTE DATEN ALS CSV EXPORTIEREN</button>
+    <button class="export-btn export-btn-open" onclick="exportGesamt()" title="Kompletter Datensatz, frei verfügbar, ohne Zugangscode">↓ GESAMTER DATENSATZ (OFFEN, OHNE CODE)</button>
   </div>
 </div>
 
 <div class="results-bar" onclick="toggleList()">
   <span class="res-count" id="res-count">0 Ereignisse</span>
   <div class="res-controls">
-    <button class="res-export" onclick="event.stopPropagation();exportCSV()">↓ CSV</button>
+    <select class="rule-select" id="res-sort" onclick="event.stopPropagation()" onchange="event.stopPropagation();listSort=this.value;filterData()" title="Sortierung der Liste" style="width:84px;margin-right:6px;padding:3px 4px;">
+      <option value="neu">Neueste</option>
+      <option value="alt">Älteste</option>
+      <option value="opfer_desc">Opfer ↓</option>
+      <option value="opfer_asc">Opfer ↑</option>
+    </select>
+    <button class="res-export" id="res-export-btn" onclick="event.stopPropagation();exportCSV()">↓ CSV</button>
     <button class="res-toggle" id="res-toggle">▲ EINKLAPPEN</button>
   </div>
 </div>
@@ -1080,25 +1067,16 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
     </div>
     <div class="legend-section">
       <div class="legend-sec-label">GRÖSSE — OPFERZAHL</div>
-      <div class="legend-size-row">
-        <div class="legend-size-dot" style="width:11px;height:11px;"></div>
-        <span class="legend-label">Gering (0–5)</span>
-      </div>
-      <div class="legend-size-row">
-        <div class="legend-size-dot" style="width:17px;height:17px;"></div>
-        <span class="legend-label">Mittel (6–20)</span>
-      </div>
-      <div class="legend-size-row">
-        <div class="legend-size-dot" style="width:24px;height:24px;"></div>
-        <span class="legend-label">Hoch (&gt;20)</span>
-      </div>
+      <div class="legend-size-row"><div class="legend-size-cell"><div class="legend-size-dot" style="width:10px;height:10px;"></div></div><span class="legend-label">0–2 Opfer</span></div>
+      <div class="legend-size-row"><div class="legend-size-cell"><div class="legend-size-dot" style="width:14px;height:14px;"></div></div><span class="legend-label">3–9 Opfer</span></div>
+      <div class="legend-size-row"><div class="legend-size-cell"><div class="legend-size-dot" style="width:18px;height:18px;"></div></div><span class="legend-label">10–49 Opfer</span></div>
+      <div class="legend-size-row"><div class="legend-size-cell"><div class="legend-size-dot" style="width:22px;height:22px;"></div></div><span class="legend-label">ab 50 Opfern</span></div>
+      <div class="legend-hint" style="margin-top:6px;">Opfer = Tote + verletzte Zivilisten</div>
     </div>
     <div class="legend-section">
       <div class="legend-sec-label">CLUSTER</div>
-      <div class="legend-row">
-        <div class="legend-dot" style="background:#7a7f9a;"></div>
-        <span class="legend-label">Gemischte Motivation</span>
-      </div>
+      <div class="legend-row"><div class="legend-dot" style="background:#3a7bd5;"></div><span class="legend-label">Gemischte Motivationen (blau)</span></div>
+      <div class="legend-hint">Nur eine Motivation im Cluster → Farbe dieser Motivation.</div>
     </div>
     <div class="legend-section">
       <div class="legend-sec-label">AUSWAHL</div>
@@ -1130,6 +1108,7 @@ const DECODE = {
     'HGR':  'Handgranate',
     'IED':  'Sprengstoff',
     'DRAM': 'Drohne / Rakete / Artillerie / Mörser',
+    'RAM':  'Rakete / Artillerie / Mörser',  // Codes 2021
     'ABC':  'Gift',
     'BRA':  'Brandanschlag',
     'HUS':  'Hieb- und Stichwaffen',
@@ -1160,6 +1139,9 @@ const DECODE = {
   // Ziel-Detail (offizielles Codebuch 03/2026)
   ziel_detail: {
     'NB':    'Nicht bekannt',
+    'PP':    'Privatpersonen',               // Codes 2021
+    'TI':    'Infrastruktur',                // Codes 2021
+    'KI':    'Kritische Infrastruktur',      // Codes 2021
     'ÖP':    'Öffentliche Plätze (Markt, Stadion…)',
     'GOV':   'Politik',
     'JUS':   'Justiz',
@@ -1207,12 +1189,12 @@ function parseCoord(raw) {
 // FARB-SCHEMA nach Motivation
 // ══════════════════════════════════════════════
 const MOTIV_COLOR = {
-  'Religiös motiviert':                      '#e03e3e',
-  'Sozialrevolutionär (Linksterrorismus)':   '#27ae60',
-  'Ethnisch-nationalistisch / Separatistisch': '#9b59b6',
-  'Vigilantisch (Rechtsterrorismus)':        '#e67e22',
-  'Einzelthementerrorismus (Ökoterrorismus)': '#1abc9c',
-  'Nicht bekannt':                           '#7a7f9a',
+  'Religiös motiviert':                      '#2ecc40',  // grün
+  'Sozialrevolutionär (Linksterrorismus)':   '#f5d90a',  // gelb
+  'Vigilantisch (Rechtsterrorismus)':        '#8d5524',  // braun
+  'Ethnisch-nationalistisch / Separatistisch': '#b052e0', // lila
+  'Einzelthementerrorismus (Ökoterrorismus)': '#17d4d4', // türkis (klar von Grün abgesetzt)
+  'Nicht bekannt':                           '#8a8f9c',  // grau
 };
 const ART_COLOR = {
   'Tötung':                   '#e03e3e',
@@ -1222,8 +1204,9 @@ const ART_COLOR = {
 };
 
 function mColor(m) { return MOTIV_COLOR[m] || '#7a7f9a'; }
+function opferZahl(d) { return (d.tote_ziv||0)+(d.tote_sk||0)+(d.verl_ziv||0); } // Opfer = Tote + verletzte Zivilisten (wie Legende)
 function mSize(d) {
-  const t = (d.tote_ziv||0)+(d.tote_sk||0)+(d.verl_ziv||0);
+  const t = opferZahl(d);
   return t >= 50 ? 22 : t >= 10 ? 18 : t >= 3 ? 14 : 10;
 }
 
@@ -1243,6 +1226,7 @@ let DATA_REGIONS = new Set();
 let rules = [];
 let ruleIdCounter = 0;
 let searchQ = '';
+let listSort = 'neu';
 let selId = null;
 let clusterGroup = null;
 let analysisOpen = false;
@@ -1376,18 +1360,21 @@ function detectSeries(data) {
 // ══════════════════════════════════════════════
 // MAP + CLUSTER
 // ══════════════════════════════════════════════
+const MIN_ZOOM = 3;                       // Kleinster erlaubter Zoom (≈ 2000-km-Maßstab)
+const WELT_VERSATZ = [-360, 0, 360];     // Längengrad-Versatz der Welt-Kopien für Marker
 const map = L.map('map', {
-  center: [20, 30], zoom: 3,
+  center: [20, 30], zoom: MIN_ZOOM,
   zoomSnap: 0.5,              // halbe Zoomstufen — fließend, aber noch nachvollziehbar
   zoomDelta: 0.75,            // moderate Scroll-Zoom-Schritte
   wheelPxPerZoomLevel: 90,    // Mausrad reagiert weich statt hart
   zoomAnimation: true,
   markerZoomAnimation: true,
-  worldCopyJump: false,       // KEIN Sprung zwischen "Welt-Kopien" beim horizontalen Ziehen —
-                              // Marker existieren nur in der originalen Kopie der Welt, in
-                              // einer gespiegelten Kopie wäre die Karte sonst leer ("zwei Welten"-Bug)
-  maxBounds: [[-90, -180], [90, 180]], // hart auf eine einzige Weltkarte begrenzen
-  maxBoundsViscosity: 1.0,    // "klebt" am Rand statt darüber hinauszurutschen
+  minZoom: MIN_ZOOM,          // nicht weiter herauszoomen (ca. 2000-km-Maßstab)
+  worldCopyJump: true,        // Endlos horizontal scrollen: Karte springt nach dem Ziehen
+                              // zurück in die Hauptwelt. Marker existieren auf allen Welt-
+                              // Kopien (siehe WELT_VERSATZ in renderMarkers) → nie eine leere Welt.
+  maxBounds: [[-85.06, -100000], [85.06, 100000]], // nur vertikal begrenzen, horizontal endlos
+  maxBoundsViscosity: 1.0,
   boxZoom: false,             // Shift+Ziehen gehört jetzt der Punkt-Auswahl (statt Rahmen-Zoom)
 });
 // ── Kartenkacheln: OpenStreetMap Standard-Tiles, dauerhaft kostenlos ohne API-Key.
@@ -1397,7 +1384,6 @@ const map = L.map('map', {
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '© OpenStreetMap contributors', maxZoom: 19,
   className: 'map-tiles-dark',
-  noWrap: true, // keine wiederholten Kartenkacheln jenseits von ±180° Längengrad
 }).addTo(map);
 
 // Maßstabsleiste — dezent oben rechts als kleines Addon
@@ -1431,10 +1417,14 @@ function initClusterGroup() {
     spiderfyDistanceMultiplier: 1.5, // etwas mehr Abstand zwischen den aufgefächerten Markern
     iconCreateFunction: cluster => {
       const count = cluster.getChildCount();
-      const sz = count >= 50 ? 'large' : count >= 10 ? 'medium' : 'small';
+      // Einheitliche Motivation → deren Farbe, gemischt → Blau
+      const kids = cluster.getAllChildMarkers();
+      const mot = new Set(kids.map(k => k._ispkD && k._ispkD.motiv_decoded));
+      const farbe = mot.size === 1 ? mColor([...mot][0]) : '#3a7bd5';
+      const hell = mot.size === 1 && ['#f5d90a','#17d4d4','#2ecc40'].includes(farbe);
       return L.divIcon({
-        html: `<div><span>${count}</span></div>`,
-        className: `marker-cluster marker-cluster-${sz}`,
+        html: `<div style="--cc:${farbe}"><span>${count}</span></div>`,
+        className: `marker-cluster${hell ? ' marker-cluster-hell' : ''}`,
         iconSize: L.point(40, 40),
       });
     },
@@ -1531,8 +1521,15 @@ function buildPopup(d) {
   const tv = (d.verl_ziv||0)+(d.verl_sk||0);
   const te = (d.entf_ziv||0)+(d.entf_sk||0);
 
+  const motivUnbekannt = !d.motiv_decoded || d.motiv_decoded === 'Nicht bekannt' || d.motiv_decoded === '—';
+  // Ort ohne doppelte Teile (Ort/Detail identisch oder enthalten)
+  const _o = String(d.ort || '').trim(), _od = String(d.ort_detail || '').trim();
+  const ortTitel = !_od || sucheNorm(_o).includes(sucheNorm(_od)) ? _o
+                 : sucheNorm(_od).includes(sucheNorm(_o)) ? _od : `${_o} · ${_od}`;
+
   // Nur nicht-leere Felder anzeigen
   const gridFields = [
+    ['Art', d.art_decoded && d.art_decoded !== '—' ? d.art_decoded : null],
     ['Terror-Gruppe', d.terroristische_gruppe && d.terroristische_gruppe !== 'NB' ? d.terroristische_gruppe : null],
     ['Mittel', d.mittel_decoded !== '—' ? d.mittel_decoded : null],
     ['Sek. Mittel', d.sek_mittel && d.sek_mittel !== '—' ? d.sek_mittel : null],
@@ -1555,10 +1552,9 @@ function buildPopup(d) {
 
   return `<div class="popup-inner">
     <div>
-      <span class="popup-badge" style="background:${c}22;color:${c};border:1px solid ${c}44">${d.motiv_decoded}</span>
-      <span class="popup-badge2" style="background:rgba(58,123,213,.1);color:var(--blue);border:1px solid rgba(58,123,213,.25)">${d.art_decoded}</span>
+      <span class="popup-badge" style="background:${c}22;color:${c};border:1px solid ${c}44">${motivUnbekannt ? 'Motivation: nicht bekannt' : d.motiv_decoded}</span>
     </div>
-    <div class="popup-title">${d.ort}${d.ort_detail ? ' · ' + d.ort_detail : ''}</div>
+    <div class="popup-title">${ortTitel}</div>
     <div class="popup-date">${fmtDate(d.datum)} · ${d.land}${d.region ? ' (' + d.region + ')' : ''}</div>
     ${gridFields.length ? `<div class="popup-grid">${gridFields.map(([l,v])=>`<div><div class="pf-label">${l}</div><div class="pf-val">${v}</div></div>`).join('')}</div>` : ''}
     ${(tg+tv+te) > 0 ? `<div class="popup-cas">
@@ -1939,13 +1935,13 @@ function processData(raw) {
     function norm(v) { return v ? String(v).trim().toUpperCase() : ''; }
 
     // Mittel: neu = 'prim mittel', alt = 'mittel'
-    // RAM (alt) → DRAM (neu) automatisch umschlüsseln
+    // Beide Codesätze bleiben erhalten (2021: RAM · ab 2022: DRAM) — nichts wird umgeschlüsselt
     const mittel_raw = norm(row['prim mittel'] || row['mittel'] || '');
-    const mittel_norm = mittel_raw === 'RAM' ? 'DRAM' : mittel_raw;
+    const mittel_norm = mittel_raw;
 
     // Sek. Mittel (nur neu)
     const sek_mittel_raw  = norm(row['sek mittel'] || '');
-    const sek_mittel_norm = sek_mittel_raw === 'RAM' ? 'DRAM' : sek_mittel_raw;
+    const sek_mittel_norm = sek_mittel_raw;
 
     // Art: Leerzeichen-Bug abfangen
     const art_raw  = norm(row['art'] || '');
@@ -2047,7 +2043,7 @@ function processData(raw) {
   document.getElementById('upload-overlay').style.display = 'none';
   document.getElementById('dataset-bar').style.display = 'flex';
   document.getElementById('dataset-name').textContent =
-    `${loadedFileName} · ${ALL_DATA.length} Einträge${skipped ? ' · ' + skipped + ' ohne Koordinaten' : ''}  ·  ${DETECTED_SERIES.length} Serien erkannt`;
+    `${loadedFileName} · ${ALL_DATA.length} Einträge${skipped ? ' · ' + skipped + ' ohne Koordinaten' : ''}`;
 
   // Redundanz-Hinweis anzeigen, falls möglicherweise doppelt geladene Einträge gefunden wurden
   const dupesEl = document.getElementById('dataset-dupes');
@@ -2158,7 +2154,7 @@ function loadDemoData() {
   document.getElementById('upload-overlay').style.display = 'none';
   document.getElementById('dataset-bar').style.display = 'flex';
   document.getElementById('dataset-name').textContent =
-    `Demo · 35 Einträge · ${DETECTED_SERIES.length} Serien erkannt · 2019–2025`;
+    `Demo · 35 Einträge · 2019–2025`;
   aktualisiereLetzteAktualisierungAnzeige();
   initClusterGroup();
   globalYears.clear(); globalMonths = new Set([0,1,2,3,4,5,6,7,8,9,10,11]); globalCountries.clear();
@@ -2194,14 +2190,24 @@ const REGION_COLOR = {
 // ══════════════════════════════════════════════
 // RULE BUILDER
 // ══════════════════════════════════════════════
+// Regel-Felder: Schlüssel → [Anzeigename, Datenfeld]
+const REGEL_FELDER = {
+  motiv:       ['Motivation',   'motiv_decoded'],
+  art:         ['Art',          'art_decoded'],
+  ziel:        ['Ziel',         'ziel_decoded'],
+  ziel_detail: ['Ziel-Detail',  'ziel_detail_decoded'],
+  mittel:      ['Mittel',       'mittel_decoded'],
+  gruppe:      ['Terrorgruppe', 'terroristische_gruppe'],
+};
+function regelOptionen(key) {
+  const f = REGEL_FELDER[key][1];
+  return [...new Set(ALL_DATA.map(d => d[f]).filter(v => v != null && v !== ''))].sort((a,b) => String(a).localeCompare(String(b), 'de'));
+}
+
 function makeRule() {
-  return {
-    id:     ruleIdCounter++,
-    year:   'all',
-    months: new Set([0,1,2,3,4,5,6,7,8,9,10,11]),
-    motiv:  'all',
-    art:    'all',
-  };
+  const r = { id: ruleIdCounter++, year: 'all', months: new Set([0,1,2,3,4,5,6,7,8,9,10,11]) };
+  Object.keys(REGEL_FELDER).forEach(k => r[k] = 'all');
+  return r;
 }
 
 function getAllSelectedCountries(rule) {
@@ -2235,7 +2241,7 @@ function renderRules() {
     const conn = document.createElement('div'); conn.className = 'rule-connector';
     conn.textContent = idx === 0 ? 'WENN:' : 'ODER WENN:'; rEl.appendChild(conn);
 
-    // Selects: year | motiv | art
+    // Selects: Jahr + alle Felder aus REGEL_FELDER
     const sr = document.createElement('div'); sr.className = 'rule-selects';
 
     const yrS = document.createElement('select'); yrS.className = 'rule-select';
@@ -2244,19 +2250,14 @@ function renderRules() {
     yrS.onchange = () => { rule.year = yrS.value === 'all' ? 'all' : parseInt(yrS.value); renderQueryPreview(); filterData(); };
     sr.appendChild(yrS);
 
-    const mS = document.createElement('select'); mS.className = 'rule-select';
-    mS.innerHTML = '<option value="all">Alle Motivationen</option>' +
-      ALL_MOTIVS.map(m => `<option value="${m}"${rule.motiv===m?'selected':''}>${m}</option>`).join('');
-    mS.onchange = () => { rule.motiv = mS.value; renderQueryPreview(); filterData(); };
-    sr.appendChild(mS);
-
-    const aS = document.createElement('select'); aS.className = 'rule-select';
-    aS.innerHTML = '<option value="all">Alle Arten</option>' +
-      ALL_ARTEN.map(a => `<option value="${a}"${rule.art===a?'selected':''}>${a}</option>`).join('');
-    aS.onchange = () => { rule.art = aS.value; renderQueryPreview(); filterData(); };
-    sr.appendChild(aS);
+    Object.entries(REGEL_FELDER).forEach(([key, [name]]) => {
+      const sel = document.createElement('select'); sel.className = 'rule-select';
+      sel.innerHTML = `<option value="all">Alle: ${name}</option>` +
+        regelOptionen(key).map(v => `<option value="${escHtml(v)}"${rule[key]===v?' selected':''}>${escHtml(v)}</option>`).join('');
+      sel.onchange = () => { rule[key] = sel.value; renderQueryPreview(); filterData(); };
+      sr.appendChild(sel);
+    });
     rEl.appendChild(sr);
-
 
     const del = document.createElement('button'); del.className = 'rule-del'; del.textContent = '✕ DIESE REGEL ENTFERNEN';
     del.onclick = () => removeRule(rule.id); rEl.appendChild(del);
@@ -2272,10 +2273,13 @@ function renderQueryPreview() {
   const prev = document.getElementById('query-preview');
   if (!rules.length) { prev.innerHTML = 'Keine Regeln — <span style="color:var(--green)">alle Daten werden angezeigt.</span>'; return; }
   const parts = rules.map((r, i) => {
-    const yr = r.year === 'all' ? '<span class="q-year">Alle Jahre</span>' : `<span class="q-year">${r.year}</span>`;
-    const mv = r.motiv === 'all' ? '<span class="q-motiv">Alle Motivationen</span>' : `<span class="q-motiv">${r.motiv}</span>`;
-    const av = r.art === 'all' ? '<span class="q-art">Alle Arten</span>' : `<span class="q-art">${r.art}</span>`;
-    return (i>0?'<span class="q-or"> ODER </span>':'')+'('+yr+' <span class="q-and">UND</span> '+mv+' <span class="q-and">UND</span> '+av+')';
+    const teile = [];
+    if (r.year !== 'all') teile.push(`<span class="q-year">${r.year}</span>`);
+    Object.entries(REGEL_FELDER).forEach(([k, [name]]) => {
+      if (r[k] !== 'all') teile.push(`<span class="q-motiv">${name}: ${escHtml(r[k])}</span>`);
+    });
+    const txt = teile.length ? teile.join(' <span class="q-and">UND</span> ') : '<span class="q-year">alle Ereignisse</span>';
+    return (i>0?'<span class="q-or"> ODER </span>':'')+'('+txt+')';
   });
   prev.innerHTML = parts.join('');
 }
@@ -2286,9 +2290,42 @@ function renderQueryPreview() {
 function matchesRule(d, rule) {
   if (!(d.datum instanceof Date)) return false;
   if (rule.year !== 'all' && d.datum.getFullYear() !== rule.year) return false;
-  if (rule.motiv !== 'all' && d.motiv_decoded !== rule.motiv) return false;
-  if (rule.art   !== 'all' && d.art_decoded   !== rule.art)   return false;
+  for (const [k, [, feld]] of Object.entries(REGEL_FELDER)) {
+    if (rule[k] !== undefined && rule[k] !== 'all' && d[feld] !== rule[k]) return false;
+  }
   return true;
+}
+
+// ── Fehlertolerante Suche: Umlaute/Akzente egal, jedes Suchwort muss (ungefähr) vorkommen ──
+function sucheNorm(t) {
+  return String(t == null ? '' : t).toLowerCase()
+    .replace(/ß/g,'ss').replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u')
+    .normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[^a-z0-9]+/g,' ').trim();
+}
+function editDist1(a, b) { // true, wenn Levenshtein-Abstand ≤ 1 (bei längeren Wörtern ≤ 2)
+  const max = Math.max(a.length, b.length) >= 8 ? 2 : 1;
+  if (Math.abs(a.length - b.length) > max) return false;
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let min = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      if (cur[j] < min) min = cur[j];
+    }
+    if (min > max) return false;
+    prev = cur;
+  }
+  return prev[b.length] <= max;
+}
+function sucheTrifft(d, t) {
+  if (!d._such) {
+    const txt = sucheNorm([d.land,d.ort,d.ort_detail,d.terroristische_gruppe,d.motiv_decoded,d.art_decoded,d.mittel_decoded,d.ziel_decoded,d.ziel_detail_decoded,d.region,d.quelle,d.KOM_TAKTIK,d.KOM_ZIEL].join(' '));
+    d._such = { txt, woerter: [...new Set(txt.split(' '))] };
+  }
+  if (d._such.txt.includes(t)) return true;
+  if (t.length < 4) return false;
+  return d._such.woerter.some(w => w.length >= 3 && editDist1(t, w.slice(0, Math.max(t.length, 1) + 1)) || editDist1(t, w));
 }
 
 function getFiltered() {
@@ -2307,8 +2344,8 @@ function getFiltered() {
   if (rules.length > 0) data = data.filter(d => rules.some(r => matchesRule(d, r)));
   // Freitextsuche
   if (searchQ) {
-    const q = searchQ.toLowerCase();
-    data = data.filter(d => [d.land,d.ort,d.terroristische_gruppe,d.motiv_decoded,d.art_decoded,d.region,d.quelle,d.KOM_TAKTIK,d.KOM_ZIEL].join(' ').toLowerCase().includes(q));
+    const tokens = sucheNorm(searchQ).split(' ').filter(Boolean);
+    data = data.filter(d => tokens.every(t => sucheTrifft(d, t)));
   }
   return data;
 }
@@ -2325,26 +2362,34 @@ function filterData() {
 }
 
 // Prägnante Zeitraum-Anzeige im Header aktualisieren
+// Monate als Bereiche: [0,1,2,4,6,8,9,10,11] → "Jan–Mär; Mai; Jul; Sep–Dez"
+function monatsText(monate) {
+  const m = [...monate].sort((x,y)=>x-y);
+  const teile = []; let i = 0;
+  while (i < m.length) {
+    let j = i;
+    while (j + 1 < m.length && m[j+1] === m[j] + 1) j++;
+    teile.push(j - i >= 1 ? `${MONTHS_S[m[i]]}–${MONTHS_S[m[j]]}` : m.slice(i, j+1).map(k => MONTHS_S[k]).join('; '));
+    i = j + 1;
+  }
+  return teile.join('; ');
+}
+
 function updateZeitraumAnzeige() {
   const el = document.getElementById('hdr-zeitraum');
   if (!el) return;
-
   const jahre = [...globalYears].sort();
   const alleMonate = globalMonths.size === 12;
-  const monate = [...globalMonths].sort((a,b)=>a-b);
-
+  const mt = monatsText(globalMonths);
   let text;
   if (jahre.length === 0) {
-    text = alleMonate ? 'Alle Jahre' : `Alle Jahre · ${monate.map(m=>MONTHS_S[m]).join(', ')}`;
+    text = alleMonate ? 'Alle Jahre' : `Alle Jahre · ${mt}`;
   } else if (jahre.length === 1) {
-    text = alleMonate ? `${jahre[0]}` : `${jahre[0]} · ${monate.map(m=>MONTHS_S[m]).join(', ')}`;
+    text = alleMonate ? `${jahre[0]}` : `${jahre[0]} · ${mt}`;
   } else {
-    // Mehrere Jahre — prüfen ob durchgängiger Bereich
     const durchgaengig = jahre.every((j,i) => i === 0 || j === jahre[i-1] + 1);
-    text = durchgaengig
-      ? `${jahre[0]}–${jahre[jahre.length-1]}`
-      : jahre.join(', ');
-    if (!alleMonate) text += ` · ${monate.map(m=>MONTHS_S[m]).join(', ')}`;
+    text = durchgaengig ? `${jahre[0]}–${jahre[jahre.length-1]}` : jahre.join(', ');
+    if (!alleMonate) text += ` · ${mt}`;
   }
   el.textContent = text;
 }
@@ -2366,8 +2411,9 @@ function renderMarkers(data) {
     const sz = mSize(d);
     const istGewaehlt = selIds.has(d.id);
     const icon = makeIcon(mColor(d.motiv_decoded), sz, isHighlighted, istGewaehlt);
-    const m = L.marker([d.lat, d.lon], { icon })
-      .bindPopup(buildPopup(d), { maxWidth: 380, autoPan: true, autoPanPadding: [30, 30] });
+    WELT_VERSATZ.forEach(versatz => {
+    const m = L.marker([d.lat, d.lon + versatz], { icon })
+      .bindPopup(buildPopup(d), { maxWidth: 380, autoPan: false });
     // Strg/Cmd+Klick soll KEIN Popup öffnen, sondern den Punkt zur Auswahl hinzufügen/entfernen:
     // den eingebauten Popup-Öffner durch eine Variante ersetzen, die diese Klicks ignoriert.
     const popupOeffner = m._openPopup;
@@ -2384,6 +2430,7 @@ function renderMarkers(data) {
     m._ispkD = d;
     m._sel = istGewaehlt;
     clusterGroup.addLayer(m);
+    });
   });
   renderSelPanel();
 }
@@ -2483,7 +2530,7 @@ function highlightLinked(eventId) {
   setTimeout(() => {
     const first = linked[0];
     const all = clusterGroup.getLayers();
-    const m = all.find(l => l._ispkId === first.id);
+    const m = findeMarker(first.id);
     if (m) { try { m.openPopup(); } catch(e) {} }
   }, FLY_DURATION + RUHEPAUSE);
 }
@@ -2491,10 +2538,17 @@ function highlightLinked(eventId) {
 function renderList(data) {
   const list = document.getElementById('event-list'); list.innerHTML = '';
   document.getElementById('res-count').textContent = `${data.length} Ereignisse`;
-  [...data].sort((a,b) => new Date(b.datum)-new Date(a.datum)).forEach(d => {
+  aktualisiereExportButtons(data.length);
+  const cmp = {
+    neu:        (a,b) => new Date(b.datum)-new Date(a.datum),
+    alt:        (a,b) => new Date(a.datum)-new Date(b.datum),
+    opfer_desc: (a,b) => opferZahl(b)-opferZahl(a) || new Date(b.datum)-new Date(a.datum),
+    opfer_asc:  (a,b) => opferZahl(a)-opferZahl(b) || new Date(b.datum)-new Date(a.datum),
+  }[listSort] || ((a,b) => new Date(b.datum)-new Date(a.datum));
+  [...data].sort(cmp).forEach(d => {
     const div = document.createElement('div'); div.className = 'event-item' + (d.id===selId?' sel':'');
     const orgTag = activeSerie ? '' : `<span style="font-family:var(--mono);font-size:8px;color:var(--muted)"> · ${d.terroristische_gruppe||'NB'}</span>`;
-    div.innerHTML = `<div class="ei-head"><span class="ei-dot" style="background:${mColor(d.motiv_decoded)}"></span><span class="ei-title">${d.ort}${d.ort_detail?' · '+d.ort_detail:''}</span><span class="ei-date">${d.datum instanceof Date ? d.datum.toLocaleDateString('de-DE',{month:'2-digit',year:'numeric'}) : '—'}</span></div><div class="ei-meta">${d.land} · ${d.art_decoded}${orgTag}</div>`;
+    div.innerHTML = `<div class="ei-head"><span class="ei-dot" style="background:${mColor(d.motiv_decoded)}"></span><span class="ei-title">${d.ort}${d.ort_detail?' · '+d.ort_detail:''}</span><span class="ei-date">${d.datum instanceof Date ? d.datum.toLocaleDateString('de-DE',{month:'2-digit',year:'numeric'}) : '—'}</span></div><div class="ei-meta">${d.land} · ${d.art_decoded}${opferZahl(d) ? ' · ' + opferZahl(d) + ' Opfer' : ''}${orgTag}</div>`;
     div.onclick = () => selectItem(d.id); list.appendChild(div);
   });
 }
@@ -2579,59 +2633,55 @@ function springeZuNeuestemEintrag() {
   selectItem(letzterEintragId);
 }
 
+// Findet unter den Welt-Kopien eines Ereignisses die dem Kartenmittelpunkt nächste
+function findeMarker(id) {
+  if (!clusterGroup) return null;
+  const cx = map.getCenter().lng;
+  let best = null, bd = Infinity;
+  clusterGroup.getLayers().forEach(m => {
+    if (m._ispkId !== id) return;
+    const dd = Math.abs(m.getLatLng().lng - cx);
+    if (dd < bd) { bd = dd; best = m; }
+  });
+  return best;
+}
+
 function selectItem(id) {
   selId = id; filterData();
   if (!clusterGroup) return;
-
-  // Marker robust finden — auch tief in Clustern verschachtelt
-  const all = clusterGroup.getLayers();
-  const found = all.find(m => m._ispkId === id);
+  const found = findeMarker(id);
   if (!found) return;
-
-  const RUHEPAUSE = 200; // ms — Pause NACH Animationsende, bevor Popup erscheint
-
-  // Laufende Animation stoppen, damit map.getZoom() gleich unten den echten,
-  // stabilen aktuellen Zoom liefert statt eines Zwischenwerts während des Fluges
-  // (verhindert Zoom-Aufschaukelung bei schnellen Mehrfachklicks, siehe clusterclick).
+  const RUHEPAUSE = 150;
   map.stop();
 
-  // Zielzoom sanfter wählen: nicht pauschal auf Stufe 7 springen,
-  // sondern nur so weit reinzoomen wie nötig um den Punkt sichtbar zu machen —
-  // maximal 2 Stufen tiefer als aktuell, das verhindert den harten "Fallschirm-Sprung"
-  // bei großen, weit herausgezoomten Clustern.
-  // WICHTIG: die alte Formel deckelte hart bei Zoom 9 — war man aber schon tiefer
-  // gezoomt (z.B. weil man gerade erst einen Cluster aufgelöst hat), zoomte ein
-  // Klick auf den jetzt sichtbaren Einzelmarker die Karte wieder auf Stufe 9 HERAUS
-  // ("Zurückspringen"-Bug). Ab jetzt: nie weiter herauszoomen als man schon ist.
   const aktuellerZoom = map.getZoom();
-  const zielZoom = aktuellerZoom >= 9
-    ? aktuellerZoom          // schon nah genug dran — Zoom beibehalten, nur zentrieren
-    : Math.min(aktuellerZoom + 2, 9);
-
-  // Zoomdauer proportional zur zurückzulegenden Distanz —
-  // weite Sprünge dauern länger, kurze Bewegungen bleiben zügig
+  const zielZoom = aktuellerZoom >= 9 ? aktuellerZoom : Math.min(aktuellerZoom + 2, 9);
   const zoomDiff = Math.abs(zielZoom - aktuellerZoom);
-  const flyDuration = Math.min(0.6 + zoomDiff * 0.25, 1.6); // Sekunden
+  const flyDuration = Math.min(0.6 + zoomDiff * 0.25, 1.6);
 
-  // WICHTIG: Ist der Marker gerade innerhalb eines Clusters "versteckt" (nur als
-  // Cluster-Bubble mit Zahl sichtbar, z.B. bei einem Klick aus der Liste heraus,
-  // ohne vorher manuell dorthin gezoomt zu haben), tut found.openPopup() nichts —
-  // ein nicht auf der Karte sichtbarer Layer kann kein Popup zeigen. Deshalb hier
-  // IMMER zoomToShowLayer() verwenden: das zoomt garantiert so weit rein, bis der
-  // Marker aus seinem Cluster gelöst und einzeln sichtbar ist, bevor das Popup
-  // geöffnet wird — unabhängig vom aktuellen Cluster-/Zoom-Zustand.
+  const oeffne = () => setTimeout(() => { try { found.openPopup(); } catch(e) {} }, RUHEPAUSE);
+
+  // Sichtbarer Einzelmarker: EIN weicher Flug, der gleich so zentriert, dass das Popup
+  // ins Bild passt (statt Popup-Autopan, der nachträglich ruckelt).
+  const sichtbar = clusterGroup.getVisibleParent(found) === found;
+  if (sichtbar) {
+    const ll = found.getLatLng();
+    const pt = map.project(ll, zielZoom).subtract([0, 140]); // Mittelpunkt etwas oberhalb → Popup sichtbar
+    map.once('moveend', oeffne);
+    map.flyTo(map.unproject(pt, zielZoom), zielZoom, { animate: true, duration: flyDuration, easeLinearity: 0.1 });
+    return;
+  }
+  // In einem Cluster versteckt: erst auflösen
   try {
     clusterGroup.zoomToShowLayer(found, () => {
-      setTimeout(() => { try { found.openPopup(); } catch(e) {} }, RUHEPAUSE);
+      const ll = found.getLatLng(), z = map.getZoom();
+      map.once('moveend', oeffne);
+      map.panTo(map.unproject(map.project(ll, z).subtract([0, 140]), z), { animate: true, duration: 0.5 });
+      setTimeout(() => { if (!found.isPopupOpen()) oeffne(); }, 700);
     });
   } catch(e) {
-    // Fallback: eigene Flugbewegung falls zoomToShowLayer aus irgendeinem Grund fehlschlägt
-    try {
-      map.flyTo(found.getLatLng(), zielZoom, {
-        animate: true, duration: flyDuration, easeLinearity: 0.1,
-      });
-      setTimeout(() => { try { found.openPopup(); } catch(e2) {} }, flyDuration * 1000 + RUHEPAUSE);
-    } catch(e3) {}
+    map.flyTo(found.getLatLng(), zielZoom, { animate: true, duration: flyDuration });
+    map.once('moveend', oeffne);
   }
 }
 
@@ -2640,6 +2690,7 @@ function resetAll() {
   globalYears.clear();
   globalMonths = new Set([0,1,2,3,4,5,6,7,8,9,10,11]);
   globalCountries.clear();
+  offeneRegionen.clear();
   document.getElementById('search').value = '';
   document.getElementById('serie-bar').classList.remove('visible');
   // Reset Jahr/Monat-Buttons
@@ -2761,6 +2812,10 @@ const SPONSOR_NAME = '';   // z.B. 'Beispiel Stiftung'
 // das ist KEIN Schutz, nur zum Ausprobieren der Abläufe (z.B. auf GitHub Pages).
 const LIZENZ_API_URL = 'https://ispk-lizenz.malte-nami.workers.dev/export';
 
+// Höchstzahl an Fällen pro lizenziertem Export (nur Anzeige/Vorprüfung — maßgeblich ist der Dienst:
+// MAX_ZEILEN_PRO_EXPORT in lizenz-server/wrangler.toml, beide Werte gleich halten). 0 = kein Limit.
+const EXPORT_MAX_ZEILEN = 300;
+
 // Wohin Zugangs-Anfragen gehen (Platzhalter — vor dem Einsatz durch die echte Adresse ersetzen)
 const LIZENZ_KONTAKT = 'datenbeauftragter@ispk-kiel.de';
 
@@ -2841,7 +2896,8 @@ function zeigeSamesiteAuswahl(markers) {
   const preview = document.getElementById('samesite-preview');
   const previewContent = document.getElementById('samesite-preview-content');
   list.innerHTML = '';
-  preview.style.display = 'none';
+  preview.style.display = 'block';
+  previewContent.innerHTML = '<div style="color:var(--muted);font-size:11px;">Eintrag in der Liste auswählen, um die Vorschau zu sehen.</div>';
 
   markers.forEach(m => {
     const d = ALL_DATA.find(x => x.id === m._ispkId);
@@ -2992,9 +3048,35 @@ let exportLaeuft = false;
 // ── Öffentliche Einstiege ──
 function exportCSV() { exportDaten(null); }
 
+// Beschriftung der Export-Knöpfe: Anzahl + Limit; über dem Limit gelb markiert
+function aktualisiereExportButtons(n) {
+  const ueber = EXPORT_MAX_ZEILEN > 0 && n > EXPORT_MAX_ZEILEN;
+  const lim = EXPORT_MAX_ZEILEN > 0 ? ` (${n} / max. ${EXPORT_MAX_ZEILEN})` : ` (${n})`;
+  const a = document.getElementById('exp-btn-main'), b = document.getElementById('res-export-btn');
+  if (a) { a.textContent = '↓ GEFILTERTE DATEN ALS CSV' + lim + (ueber ? ' — ZU VIELE' : ''); a.classList.toggle('ueber-limit', ueber); }
+  if (b) { b.textContent = '↓ CSV' + (ueber ? ` (${n} > ${EXPORT_MAX_ZEILEN})` : ''); b.classList.toggle('ueber-limit', ueber);
+           b.title = ueber ? `Mehr als ${EXPORT_MAX_ZEILEN} Fälle: bitte Auswahl eingrenzen oder den offenen Gesamtdatensatz laden` : ''; }
+}
+
+// Offener Gesamtdatensatz: alle Fälle, ohne Zugangscode und ohne Wasserzeichen
+function exportGesamt() {
+  if (!ALL_DATA.length) { alert('Keine Daten geladen.'); return; }
+  const csv = ExportKern.baueCsv(EXPORT_KOPF, exportZeilen(ALL_DATA));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `ispk_terrorismus_gesamt_${new Date().toISOString().slice(0,10)}_${ALL_DATA.length}Faelle.csv`;
+  a.click();
+}
+
 // data = null → gefilterte Gesamtansicht, sonst genau diese Ereignisse
 // (z.B. eine Auswahl oder Auswahl-Gruppe aus der Statistik).
 function exportDaten(data, label) {
+  const anzahl = data ? data.length : getFiltered().length;
+  if (EXPORT_MAX_ZEILEN > 0 && anzahl > EXPORT_MAX_ZEILEN) {
+    if (confirm(`Ihre Auswahl umfasst ${anzahl} Fälle. Ein lizenzierter Export ist auf höchstens ${EXPORT_MAX_ZEILEN} Fälle begrenzt.\n\n` +
+        `OK = den offenen Gesamtdatensatz herunterladen (alle Fälle, ohne Auswahl)\nAbbrechen = Auswahl bzw. Filter weiter eingrenzen`)) exportGesamt();
+    return;
+  }
   pendingExport = data ? { data, label } : null;
   const code = holeGespeicherterCode();
   if (code) starteExport(code, false);
@@ -3171,7 +3253,7 @@ const WELCOME_STEPS = [
   {
     title: 'Wo bin ich zeitlich?',
     text: 'Der aktuell gewählte Zeitraum steht immer prägnant oben in der Kopfleiste — egal ob ganze Jahre oder einzelne Monate ausgewählt sind, seht ihr sofort worauf sich die Karte gerade bezieht.',
-    visual: `<span class="hl">Beispiel:</span> "2021–2023" oder "2024 · Jan, Feb, Mär"<br><br>
+    visual: `<span class="hl">Beispiel:</span> "2021–2023" oder "2024 · Jan–Mär; Mai"<br><br>
 → Ändert sich <span style="color:var(--green)">live</span> mit jeder Filteränderung`,
     spotlight: '#hdr-zeitraum',
   },
@@ -3303,6 +3385,7 @@ function showSpotlight(selector) {
 }
 
 let welcomeStep = 0;
+let welcomeRenderId = 0;
 
 function showWelcome() {
   if (localStorage.getItem('ispk_welcome_done')) return;
@@ -3346,14 +3429,16 @@ function renderWelcomeStep() {
   // selbst die komplette Verdunklung (per box-shadow). Das normale
   // Overlay wird dann transparent geschaltet — sonst entsteht eine
   // doppelte Abdunklung die auch die Tutorial-Card selbst trifft.
+  // Overlay-Hintergrund und Spotlight-Panels werden im SELBEN Frame gewechselt —
+  // vorher wurde das Overlay sofort transparent, die Panels kamen erst 50 ms später
+  // (kurzes Aufblitzen der ungedimmten Karte beim Wechsel Schritt 1 → 2).
   const overlay = document.getElementById('welcome-overlay');
-  if (overlay) {
-    overlay.style.background = step.spotlight ? 'transparent' : 'rgba(13,14,18,.88)';
-  }
-
-  // Echtes UI-Element hervorheben (Spotlight)
-  // Kurzes Delay damit das Overlay nicht selbst mit hervorgehoben wird
-  setTimeout(() => showSpotlight(step.spotlight), 50);
+  const mein = ++welcomeRenderId;
+  requestAnimationFrame(() => {
+    if (mein !== welcomeRenderId) return;
+    showSpotlight(step.spotlight);
+    if (overlay) overlay.style.background = step.spotlight ? 'transparent' : 'rgba(13,14,18,.88)';
+  });
 }
 
 function prevWelcomeStep() {
@@ -3510,6 +3595,19 @@ function clearCountries() {
   renderRegionFilter(); filterData();
 }
 
+// Länder gezielt an-/abwählen (robust: leeres Set = alle, KEIN_LAND = keines)
+function regionSetze(laender, aktiv) {
+  const alle = [...DATA_COUNTRIES];
+  const cur = globalCountries.size === 0 ? new Set(alle)
+    : new Set([...globalCountries].filter(c => c !== KEIN_LAND));
+  laender.forEach(c => aktiv ? cur.add(c) : cur.delete(c));
+  globalCountries.clear();
+  if (cur.size === 0) globalCountries.add(KEIN_LAND);
+  else if (!alle.every(c => cur.has(c))) cur.forEach(c => globalCountries.add(c));
+}
+function landAktiv(c) { return globalCountries.size === 0 || globalCountries.has(c); }
+const offeneRegionen = new Set(); // aufgeklappte Regionen bleiben beim Neuzeichnen offen
+
 function renderRegionFilter() {
   const wrap = document.getElementById('region-filter-wrap');
   if (!wrap) return;
@@ -3519,60 +3617,48 @@ function renderRegionFilter() {
     wrap.innerHTML = '<div style="font-family:var(--mono);font-size:9px;color:var(--muted);padding:4px 0;">Keine Regionsdaten verfügbar.</div>';
     return;
   }
+  const neu = () => { renderRegionFilter(); filterData(); };
   regions.forEach(region => {
     const countriesInRegion = [...DATA_COUNTRIES].filter(c =>
       ALL_DATA.some(d => d.region === region && d.land === c)).sort();
     if (!countriesInRegion.length) return;
-    const allSel = countriesInRegion.every(c => !globalCountries.size || globalCountries.has(c));
-    const noneSel = globalCountries.size > 0 && countriesInRegion.every(c => !globalCountries.has(c));
-    const state = globalCountries.size === 0 ? 'all' : allSel ? 'all' : noneSel ? 'none' : 'partial';
+    const nAkt = countriesInRegion.filter(landAktiv).length;
+    const state = nAkt === countriesInRegion.length ? 'all' : nAkt === 0 ? 'none' : 'partial';
     const color = REGION_COLOR[region] || '#7a7f9a';
+    const offen = offeneRegionen.has(region);
     const cb = document.createElement('div'); cb.className = 'continent-block';
     const ch = document.createElement('div'); ch.className = 'continent-hdr';
     const chk = document.createElement('div');
     chk.className = 'cont-check' + (state==='all'?' checked':state==='partial'?' partial':'');
     chk.innerHTML = state!=='none' ? `<svg width="8" height="6" viewBox="0 0 8 6"><path d="M1 3l2 2 4-4" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>` : '';
-    chk.onclick = e => {
-      e.stopPropagation();
-      if (state === 'all' && globalCountries.size === 0) {
-        // Deselect: add all other countries, remove this region
-        [...DATA_COUNTRIES].filter(c => !countriesInRegion.includes(c)).forEach(c => globalCountries.add(c));
-      } else if (state === 'all') {
-        countriesInRegion.forEach(c => globalCountries.delete(c));
-        if (!globalCountries.size) globalCountries.clear();
-      } else {
-        countriesInRegion.forEach(c => globalCountries.add(c));
-        // If all countries selected again, reset to "all"
-        if ([...DATA_COUNTRIES].every(c => globalCountries.has(c))) globalCountries.clear();
-      }
-      renderRegionFilter(); filterData();
-    };
+    chk.onclick = e => { e.stopPropagation(); regionSetze(countriesInRegion, state !== 'all'); neu(); };
     ch.appendChild(chk);
     const cn = document.createElement('span'); cn.className = 'cont-name'; cn.style.color = color; cn.textContent = region; ch.appendChild(cn);
-    const selCount = globalCountries.size === 0 ? countriesInRegion.length : countriesInRegion.filter(c => globalCountries.has(c)).length;
-    const cc = document.createElement('span'); cc.className = 'cont-count'; cc.textContent = `${selCount}/${countriesInRegion.length}`; ch.appendChild(cc);
-    const arr = document.createElement('span'); arr.className = 'cont-arrow'; arr.textContent = '▶';
-    ch.onclick = () => { cl.classList.toggle('open'); arr.classList.toggle('open'); };
+    const cc = document.createElement('span'); cc.className = 'cont-count'; cc.textContent = `${nAkt}/${countriesInRegion.length}`; ch.appendChild(cc);
+    const arr = document.createElement('span'); arr.className = 'cont-arrow' + (offen ? ' open' : ''); arr.textContent = '▶';
+    const cl = document.createElement('div'); cl.className = 'country-list' + (offen ? ' open' : '');
+    ch.onclick = () => {
+      const o = cl.classList.toggle('open'); arr.classList.toggle('open', o);
+      if (o) offeneRegionen.add(region); else offeneRegionen.delete(region);
+    };
     ch.appendChild(arr); cb.appendChild(ch);
-    const cl = document.createElement('div'); cl.className = 'country-list';
+
+    // Schnellwahl pro Region
+    const qa = document.createElement('div'); qa.className = 'region-quick';
+    [['ALLE', () => regionSetze(countriesInRegion, true)],
+     ['KEINE', () => regionSetze(countriesInRegion, false)],
+     ['NUR DIESE', () => { regionSetze([...DATA_COUNTRIES], false); regionSetze(countriesInRegion, true); }]
+    ].forEach(([t, fn]) => {
+      const b = document.createElement('span'); b.className = 'region-quick-btn'; b.textContent = t;
+      b.onclick = e => { e.stopPropagation(); fn(); neu(); };
+      qa.appendChild(b);
+    });
+    cl.appendChild(qa);
+
     countriesInRegion.forEach(country => {
-      const isActive = globalCountries.size === 0 || globalCountries.has(country);
-      const btn = document.createElement('span'); btn.className = 'country-btn' + (isActive?' active':'');
+      const btn = document.createElement('span'); btn.className = 'country-btn' + (landAktiv(country)?' active':'');
       btn.textContent = country;
-      btn.onclick = e => {
-        e.stopPropagation();
-        if (globalCountries.size === 0) {
-          // First deselection: add all except this one
-          [...DATA_COUNTRIES].filter(c => c !== country).forEach(c => globalCountries.add(c));
-        } else if (globalCountries.has(country)) {
-          globalCountries.delete(country);
-          if (!globalCountries.size) globalCountries.clear();
-        } else {
-          globalCountries.add(country);
-          if ([...DATA_COUNTRIES].every(c => globalCountries.has(c))) globalCountries.clear();
-        }
-        renderRegionFilter(); filterData();
-      };
+      btn.onclick = e => { e.stopPropagation(); regionSetze([country], !landAktiv(country)); neu(); };
       cl.appendChild(btn);
     });
     cb.appendChild(cl); wrap.appendChild(cb);
@@ -3628,9 +3714,13 @@ function submitFeedback(typ) {
   } else if (typ === 'fehlend') {
     const quelle = document.getElementById('fb-fehlend-quelle').value.trim();
     const text   = document.getElementById('fb-fehlend-text').value.trim();
-    if (!quelle) { alert('Eine Newsquelle ist für die Aufnahme zwingend erforderlich.'); return; }
+    const datum  = document.getElementById('fb-fehlend-datum').value.trim();
+    const ort    = document.getElementById('fb-fehlend-ort').value.trim();
+    const gruppe = document.getElementById('fb-fehlend-gruppe').value.trim();
+    if (!/^https?:\/\/\S+\.\S+/i.test(quelle)) { alert('Bitte einen Link (https://…) zur Newsquelle angeben — er ist für die Aufnahme zwingend erforderlich.'); return; }
+    if (!datum || !ort) { alert('Bitte Datum und Ort des Anschlags angeben.'); return; }
     betreff = 'Fehlender Anschlag — ISPK Terrorismuskarte';
-    body = `Newsquelle:\n${quelle}\n\nDetails zum Anschlag:\n${text || '(keine weiteren Angaben)'}${kontext}`;
+    body = `Link zur Newsquelle:\n${quelle}\n\nDatum: ${datum}\nOrt/Land: ${ort}\nTerrorgruppe: ${gruppe || '(nicht angegeben)'}\n\nWeitere Details:\n${text || '(keine weiteren Angaben)'}${kontext}`;
   }
 
   // mailto: öffnet das E-Mail-Programm mit vorausgefülltem Text
@@ -3809,7 +3899,7 @@ function renderSelPanel() {
       <div class="sel-kpi"><div class="sel-kpi-v" style="color:#ff5a3c">${tote}</div><div class="sel-kpi-l">Getötet</div></div>
       <div class="sel-kpi"><div class="sel-kpi-v" style="color:#f0b429">${verl}</div><div class="sel-kpi-l">Verletzt</div></div>
     </div>
-    <button class="sel-export" onclick="selExportAlle()">↓ AUSWAHL ALS CSV EXPORTIEREN</button>
+    <button class="sel-export${EXPORT_MAX_ZEILEN > 0 && n > EXPORT_MAX_ZEILEN ? ' ueber-limit' : ''}" onclick="selExportAlle()">↓ AUSWAHL ALS CSV EXPORTIEREN${EXPORT_MAX_ZEILEN > 0 ? ` (${n} / max. ${EXPORT_MAX_ZEILEN})` : ''}</button>
     ${kette}
     <div class="sel-range">Zeitraum: ${zeitraum}</div>
     <div class="sel-tipp">Zeile anklicken = auf diese Fälle eingrenzen · ↓ = nur diese Gruppe exportieren</div>
