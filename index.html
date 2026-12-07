@@ -765,6 +765,14 @@ button:active{transform:scale(.97);}
 .sel-panel,.ui-hint,.serie-bar{border-radius:16px!important;background:var(--glass)!important;backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border:1px solid var(--border2)!important;box-shadow:0 12px 48px rgba(0,0,0,.55)!important;}
 .welcome-step-dot{border-radius:999px!important;}
 
+.info-tip{position:fixed;z-index:6000;display:none;max-width:250px;padding:8px 11px;border-radius:10px;background:rgba(44,44,46,.96);border:1px solid var(--border2);color:var(--text);font-size:11.5px;line-height:1.45;box-shadow:0 8px 28px rgba(0,0,0,.55);pointer-events:none;}
+.results-bar{gap:8px;}
+.res-controls{flex-wrap:nowrap;min-width:0;gap:6px!important;}
+.res-count{flex-shrink:0;}
+.res-controls .rule-select{height:26px;padding:0 8px!important;line-height:26px;text-align:left;text-align-last:left;}
+.res-export,.res-toggle{white-space:nowrap;height:26px;padding:0 10px!important;display:inline-flex;align-items:center;justify-content:center;}
+.res-toggle{min-width:30px;}
+
 /* Dezente Scrollbalken */
 *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;}
 ::-webkit-scrollbar{width:8px;height:8px;}
@@ -1054,7 +1062,7 @@ button:active{transform:scale(.97);}
 <div class="sb-scroll">
 
   <!-- 1. Ergebnis-Stats -->
-  <div class="sec" id="stats-sec">
+  <div class="sec" id="stats-sec" data-tip="Anzahl der Anschläge, Getöteten und Verletzten in der aktuellen Auswahl.">
     <div class="sec-label">Ergebnis</div>
     <div class="stats">
       <div class="stat"><div class="stat-n" id="st-total" style="color:var(--blue)">0</div><div class="stat-l">Ereignisse</div></div>
@@ -1065,14 +1073,14 @@ button:active{transform:scale(.97);}
 
   <!-- 2. Zeitlicher Filter (Jahr + Monate) — aufklappbar -->
   <div class="sec acc-sec" id="acc-time">
-    <div class="acc-hdr" onclick="toggleAcc('time')">
+    <div class="acc-hdr" onclick="toggleAcc('time')" data-tip="Jahre und Monate einschränken, in denen die Anschläge stattfanden.">
       <span class="sec-label" style="margin:0;">Zeitraum</span>
       <span class="acc-toggle-wrap">
-        <span class="acc-toggle-label" id="acc-label-time">EINKLAPPEN</span>
-        <span class="acc-arrow" id="acc-arrow-time">▼</span>
+        <span class="acc-toggle-label" id="acc-label-time">AUSKLAPPEN</span>
+        <span class="acc-arrow" id="acc-arrow-time">▶</span>
       </span>
     </div>
-    <div class="acc-body open" id="acc-body-time">
+    <div class="acc-body" id="acc-body-time">
       <div style="margin-bottom:7px;" id="year-row-wrap">
         <div class="sub-label">JAHR</div>
         <div class="year-row" id="year-row">
@@ -1092,7 +1100,7 @@ button:active{transform:scale(.97);}
 
   <!-- 3. Räumlicher Filter — aufklappbar -->
   <div class="sec acc-sec" id="acc-region">
-    <div class="acc-hdr" onclick="toggleAcc('region')">
+    <div class="acc-hdr" onclick="toggleAcc('region')" data-tip="Nach Weltregionen filtern und einzelne Länder an- oder abwählen.">
       <span class="sec-label" style="margin:0;">Region & Land</span>
       <span class="acc-toggle-wrap">
         <span class="acc-toggle-label" id="acc-label-region">AUSKLAPPEN</span>
@@ -1113,17 +1121,17 @@ button:active{transform:scale(.97);}
 
   <!-- 5. Abfrage-Builder — standardmäßig offen -->
   <div class="sec acc-sec" id="acc-rules">
-    <div class="acc-hdr" onclick="toggleAcc('rules')">
+    <div class="acc-hdr" onclick="toggleAcc('rules')" data-tip="Eigene Kombinationen aus Jahr, Motivation, Art, Ziel, Mittel und Gruppe. Mehrere Regeln gelten als „oder“.">
       <span class="sec-label" style="margin:0;display:flex;align-items:center;gap:5px;">
         Abfrage-Regeln
         <span onclick="event.stopPropagation();toggleHint('rules')" style="font-family:var(--mono);font-size:9px;color:var(--muted);cursor:pointer;border:1px solid var(--border);border-radius:2px;padding:0 5px;line-height:16px;">?</span>
       </span>
       <span class="acc-toggle-wrap">
-        <span class="acc-toggle-label" id="acc-label-rules">EINKLAPPEN</span>
-        <span class="acc-arrow" id="acc-arrow-rules">▼</span>
+        <span class="acc-toggle-label" id="acc-label-rules">AUSKLAPPEN</span>
+        <span class="acc-arrow" id="acc-arrow-rules">▶</span>
       </span>
     </div>
-    <div class="acc-body open" id="acc-body-rules">
+    <div class="acc-body" id="acc-body-rules">
       <div class="ui-hint" id="hint-rules" style="display:none;">
         <span class="ui-hint-icon">💡</span>
         <span class="ui-hint-text">
@@ -1143,7 +1151,7 @@ button:active{transform:scale(.97);}
 
 <!-- 6. Analyse & Statistik — ganz unten, zugeklappt -->
 <div class="analysis-panel" id="analysis-panel">
-  <div class="an-hdr" onclick="toggleAnalysis()">
+  <div class="an-hdr" onclick="toggleAnalysis()" data-tip="Auswertung der aktuellen Auswahl: Verlauf pro Monat, Motivationen, Arten und Export.">
     <span class="an-hdr-lbl">ANALYSE & STATISTIK</span>
     <span class="an-arrow" id="an-arrow">▲ ÖFFNEN</span>
   </div>
@@ -1158,17 +1166,17 @@ button:active{transform:scale(.97);}
   </div>
 </div>
 
-<div class="results-bar" onclick="toggleList()">
+<div class="results-bar" onclick="toggleList()" data-tip="Trefferliste der aktuellen Auswahl – sortierbar und als CSV herunterladbar.">
   <span class="res-count" id="res-count">0 Ereignisse</span>
   <div class="res-controls">
-    <select class="rule-select" id="res-sort" onclick="event.stopPropagation()" onchange="event.stopPropagation();listSort=this.value;filterData()" title="Sortierung der Liste" style="width:84px;margin-right:6px;padding:3px 4px;">
+    <select class="rule-select" id="res-sort" onclick="event.stopPropagation()" onchange="event.stopPropagation();listSort=this.value;filterData()" title="Sortierung der Liste" style="width:88px;margin:0;">
       <option value="neu">Neueste</option>
       <option value="alt">Älteste</option>
       <option value="opfer_desc">Opfer ↓</option>
       <option value="opfer_asc">Opfer ↑</option>
     </select>
     <button class="res-export" id="res-export-btn" onclick="event.stopPropagation();exportCSV()">↓ CSV</button>
-    <button class="res-toggle" id="res-toggle">▲ EINKLAPPEN</button>
+    <button class="res-toggle" id="res-toggle" title="Trefferliste ein-/ausklappen">▲</button>
   </div>
 </div>
 <div class="event-list expanded" id="event-list"></div>
@@ -1179,7 +1187,7 @@ button:active{transform:scale(.97);}
 <!-- Legende -->
 <div class="legend" id="legend">
   <div class="legend-resize" id="legend-resize" title="Ziehen = Legende größer/kleiner · Doppelklick = zurücksetzen"></div>
-  <div class="legend-title">
+  <div class="legend-title" data-tip="Erklärt Farben, Punktgrößen und Cluster der Karte.">
     <span>LEGENDE</span>
     <span class="legend-toggle" onclick="toggleLegend()" id="legend-toggle-btn">▼</span>
   </div>
@@ -2211,7 +2219,7 @@ function processData(raw) {
     const list = document.getElementById('event-list');
     const btn  = document.getElementById('res-toggle');
     if (list) { list.classList.remove('expanded'); list.classList.add('collapsed'); }
-    if (btn)  btn.textContent = '▼ AUSKLAPPEN';
+    if (btn)  btn.textContent = '▼';
   }, 100);
   // Tutorial beim ersten Besuch
   setTimeout(showWelcome, 800);
@@ -2307,7 +2315,7 @@ function loadDemoData() {
   const _list = document.getElementById('event-list');
   const _btn  = document.getElementById('res-toggle');
   if (_list) { _list.classList.remove('expanded'); _list.classList.add('collapsed'); }
-  if (_btn)  _btn.textContent = '▼ AUSKLAPPEN';
+  if (_btn)  _btn.textContent = '▼';
 }
 
 // ══════════════════════════════════════════════
@@ -3216,8 +3224,8 @@ function aktualisiereExportButtons(n) {
   const lim = EXPORT_MAX_ZEILEN > 0 ? ` (${n} / max. ${EXPORT_MAX_ZEILEN})` : ` (${n})`;
   const a = document.getElementById('exp-btn-main'), b = document.getElementById('res-export-btn');
   if (a) { a.textContent = '↓ GEFILTERTE DATEN ALS CSV' + lim + (ueber ? ' — ZU VIELE' : ''); a.classList.toggle('ueber-limit', ueber); }
-  if (b) { b.textContent = '↓ CSV' + (ueber ? ` (${n} > ${EXPORT_MAX_ZEILEN})` : ''); b.classList.toggle('ueber-limit', ueber);
-           b.title = ueber ? `Mehr als ${EXPORT_MAX_ZEILEN} Fälle: bitte Auswahl eingrenzen oder den offenen Gesamtdatensatz laden` : ''; }
+  if (b) { b.textContent = ueber ? '↓ CSV ⚠' : '↓ CSV'; b.classList.toggle('ueber-limit', ueber);
+           b.title = ueber ? `${n} Fälle – erlaubt sind max. ${EXPORT_MAX_ZEILEN}: bitte Auswahl eingrenzen oder den offenen Gesamtdatensatz laden` : 'Gefilterte Daten als CSV'; }
 }
 
 // Offener Gesamtdatensatz: alle Fälle, ohne Zugangscode und ohne Wasserzeichen
@@ -3355,7 +3363,7 @@ function toggleList() {
   if (listExpanded) {
     list.classList.remove('collapsed');
     list.classList.add('expanded');
-    btn.textContent = '▲ EINKLAPPEN';
+    btn.textContent = '▲';
     // Sidebar sanft so scrollen, dass die Ergebnis-Kachel samt Trefferliste
     // vollständig sichtbar ist — nicht nur die Liste selbst.
     setTimeout(() => {
@@ -3365,7 +3373,7 @@ function toggleList() {
   } else {
     list.classList.remove('expanded');
     list.classList.add('collapsed');
-    btn.textContent = '▼ AUSKLAPPEN';
+    btn.textContent = '▼';
   }
 }
 
@@ -3484,7 +3492,25 @@ function clearSpotlight() {
     spotlightTarget = null;
   }
 }
+function accSetze(id, offen) {
+  const b = document.getElementById('acc-body-' + id);
+  if (!b || b.classList.contains('open') === offen) return;
+  b.classList.toggle('open', offen);
+  const a = document.getElementById('acc-arrow-' + id), l = document.getElementById('acc-label-' + id);
+  if (a) a.textContent = offen ? '▼' : '▶';
+  if (l) l.textContent = offen ? 'EINKLAPPEN' : 'AUSKLAPPEN';
+}
+let tutorialHatGeoeffnet = new Set();
+function tutorialAccStand(selector) {
+  // Rundgang-Schritte, die einen Bereich zeigen, klappen ihn auf; sonst wieder zu
+  const map = { '#acc-time': 'time', '#acc-rules': 'rules' };
+  tutorialHatGeoeffnet.forEach(id => { if (map[selector] !== id) { accSetze(id, false); tutorialHatGeoeffnet.delete(id); } });
+  if (map[selector] && !document.getElementById('acc-body-' + map[selector]).classList.contains('open')) {
+    accSetze(map[selector], true); tutorialHatGeoeffnet.add(map[selector]);
+  }
+}
 function showSpotlight(selector) {
+  tutorialAccStand(selector);
   clearSpotlight();
   if (!selector) return;
   const target = document.querySelector(selector);
@@ -3627,6 +3653,7 @@ function closeWelcome() {
   if (card) card.classList.remove('spotlight-card');
   localStorage.setItem('ispk_welcome_done', '1');
   clearSpotlight();
+  tutorialAccStand(null);
 }
 
 // Tutorial nochmal öffnen (für Header-Button)
@@ -3843,6 +3870,39 @@ function openFeedback() {
   document.getElementById('feedback-overlay').style.display = 'flex';
   backToFeedbackTypes();
 }
+// Kleine Info-Kachel beim Überfahren von Kategorien (data-tip)
+(function () {
+  const tip = document.createElement('div'); tip.className = 'info-tip'; document.body.appendChild(tip);
+  let timer = null, aktuell = null;
+  function zeige(el, x, y) {
+    tip.textContent = el.getAttribute('data-tip');
+    tip.style.display = 'block';
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(8, Math.min(x + 14, window.innerWidth - w - 8)) + 'px';
+    tip.style.top  = Math.max(8, Math.min(y + 18, window.innerHeight - h - 8)) + 'px';
+  }
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest && e.target.closest('[data-tip]');
+    if (el === aktuell) return;
+    clearTimeout(timer); tip.style.display = 'none'; aktuell = el;
+    if (el) timer = setTimeout(() => zeige(el, e.clientX, e.clientY), 450);
+  });
+  document.addEventListener('mousedown', () => { clearTimeout(timer); tip.style.display = 'none'; });
+})();
+
+// Klick auf die freie Fläche neben dem Fenster = zurück zur Karte
+(function () {
+  const w = document.getElementById('welcome-overlay');
+  if (w) w.addEventListener('click', e => { if (e.target === w) closeWelcome(); });
+  const f = document.getElementById('feedback-overlay');
+  if (f) f.addEventListener('click', e => { if (e.target === f) closeFeedback(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (w && w.style.display !== 'none') closeWelcome();
+    else if (f && f.style.display !== 'none') closeFeedback();
+  });
+})();
+
 function closeFeedback() {
   document.getElementById('feedback-overlay').style.display = 'none';
 }
