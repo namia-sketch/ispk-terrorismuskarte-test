@@ -437,6 +437,10 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
 .feedback-type-icon{font-size:16px;flex-shrink:0;}
 .feedback-type-label{font-size:12px;color:var(--text);font-weight:600;}
 .feedback-type-sub{font-size:9.5px;color:var(--dim);margin-top:1px;}
+.spenden-box{margin-top:14px;padding:12px;border:1px solid var(--border2);border-radius:4px;background:rgba(58,123,213,.05);text-align:center;}
+.spenden-text{font-size:10.5px;color:var(--muted);line-height:1.5;margin-bottom:9px;}
+.spenden-btn{display:inline-block;padding:8px 18px;background:#e0a526;color:#1a1305;border-radius:3px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-decoration:none;}
+.spenden-btn:hover{background:#f0b838;}
 .feedback-form{display:none;}
 .feedback-form.visible{display:block;}
 .feedback-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;margin-bottom:5px;display:block;margin-top:10px;}
@@ -828,6 +832,12 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
             <div class="feedback-type-sub">Ein Ereignis fehlt komplett in der Datenbank</div>
           </div>
         </button>
+      </div>
+
+      <!-- Spenden (nur sichtbar, wenn SPENDEN_URL gesetzt ist) -->
+      <div class="spenden-box" id="spenden-box" style="display:none;">
+        <div class="spenden-text">Gefällt Ihnen die Karte? Der Betrieb und die Weiterentwicklung sind aufwendig – über eine Spende können Sie das Projekt unterstützen.</div>
+        <a class="spenden-btn" id="spenden-btn" href="#" target="_blank" rel="noopener noreferrer">♥ Projekt unterstützen</a>
       </div>
 
       <!-- Formular Bug -->
@@ -3673,6 +3683,9 @@ function renderRegionFilter() {
 // TESTWERT (Proton-Adresse von Malte) — vor dem produktiven Einsatz auf die echte
 // ISPK-Adresse ändern, z.B. 'feedback@ispk-kiel.de'.
 const FEEDBACK_MAIL = 'malte.nami01@proton.me';
+// Spenden-Link (z. B. PayPal.me, Ko-fi, Stripe-Payment-Link). Leer = Button bleibt ausgeblendet.
+const SPENDEN_URL = 'https://www.zeffy.com/de-DE/donation-form/unterstuetzen-sie-die-interaktive-ispk-terrorismus-karte';
+(function(){ if (!SPENDEN_URL) return; const b = document.getElementById('spenden-btn'), box = document.getElementById('spenden-box'); if (b && box) { b.href = SPENDEN_URL; box.style.display = 'block'; } })();
 
 function openFeedback() {
   document.getElementById('feedback-overlay').style.display = 'flex';
@@ -3683,6 +3696,7 @@ function closeFeedback() {
 }
 function selectFeedbackType(typ) {
   document.getElementById('feedback-types').style.display = 'none';
+  document.getElementById('spenden-box').style.display = 'none';
   document.getElementById('feedback-success').style.display = 'none';
   ['bug','fehler','fehlend'].forEach(t => {
     document.getElementById('feedback-form-' + t).classList.toggle('visible', t === typ);
@@ -3690,6 +3704,7 @@ function selectFeedbackType(typ) {
 }
 function backToFeedbackTypes() {
   document.getElementById('feedback-types').style.display = 'flex';
+  if (SPENDEN_URL) document.getElementById('spenden-box').style.display = 'block';
   document.getElementById('feedback-success').style.display = 'none';
   ['bug','fehler','fehlend'].forEach(t =>
     document.getElementById('feedback-form-' + t).classList.remove('visible')
