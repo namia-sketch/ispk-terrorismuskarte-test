@@ -770,6 +770,28 @@ button:active{transform:scale(.97);}
 ::-webkit-scrollbar{width:8px;height:8px;}
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:999px;border:2px solid transparent;background-clip:padding-box;}
 ::-webkit-scrollbar-track{background:transparent;}
+
+/* ── Hilfe-Fenster: heller Text auf dunklem Grund, kein Weichzeichner über der Karte ── */
+.welcome-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+.spotlight-panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+.welcome-card{background:#1c1c1e!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+.welcome-title{color:#f5f5f7!important;}
+.welcome-text{color:#d1d1d6!important;}
+.welcome-step-num{color:#a1a1a6!important;}
+.welcome-steps{border-bottom-color:rgba(255,255,255,.12)!important;}
+.welcome-visual{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:12px!important;color:#f5f5f7!important;}
+.welcome-visual .hl{color:#64a8ff!important;}
+.welcome-visual .hl-g{color:#4cd964!important;}
+.welcome-visual .hl-y{color:#ffd60a!important;}
+.welcome-visual .hl-r{color:#ff6961!important;}
+.welcome-skip{color:#a1a1a6!important;background:none!important;border:none!important;}
+.welcome-skip:hover{color:#f5f5f7!important;}
+.welcome-back{color:#f5f5f7!important;border:1px solid rgba(255,255,255,.25)!important;background:transparent!important;border-radius:999px!important;}
+.welcome-back:hover{background:rgba(255,255,255,.1)!important;}
+.welcome-next{border-radius:999px!important;}
+/* Hervorgehobene Bereiche (Legende usw.) bleiben beim Rundgang scharf und deckend */
+.spotlight-lifted{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;}
+.legend.spotlight-lifted{background:#1c1c1e!important;}
 </style>
 </head>
 <body>
@@ -3439,7 +3461,7 @@ const WELCOME_STEPS = [
     text: 'Unten rechts auf der Karte erklärt die Legende was die Farben und Punktgrößen bedeuten. Sie lässt sich bei Bedarf einklappen.',
     visual: `<span class="hl">Farbe</span>  zeigt die Motivation des Anschlags<br>
 <span class="hl">Größe</span>  zeigt die Opferzahl<br>
-<span class="hl-g">Grau</span>  Cluster mit gemischten Motivationen`,
+<span class="hl">Blau</span>  Cluster mit gemischten Motivationen (sonst Farbe der Motivation)`,
     spotlight: '#legend',
   },
 ];
