@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Interaktive Terrorismuskarte · CAU Kiel · ISPK</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
@@ -188,6 +188,8 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%237a7f9a'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 5px center;padding-right:16px;}
 .rule-select:focus{border-color:var(--blue);}
+.rule-select option.opt-ok{color:#e8eaf2;background:#14161d;font-weight:600;}
+.rule-select option.opt-leer{color:#6a6f82;background:#14161d;font-style:italic;}
 .rule-sub-label{font-family:var(--mono);font-size:8px;color:var(--muted);letter-spacing:.1em;margin-bottom:3px;margin-top:5px;}
 .rule-months{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:5px;}
 .rm-btn{padding:2px 5px;background:var(--bg);border:1px solid var(--border);border-radius:2px;color:var(--muted);font-family:var(--mono);font-size:8px;cursor:pointer;transition:all .1s;user-select:none;}
@@ -630,6 +632,12 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
 .sb-toggle a{font-size:12px;cursor:pointer;}
 
 /* ── Legende in der Größe ziehbar (Griff oben links) ── */
+.ispk-tip{display:flex;padding:0;background:var(--panel);border:1px solid var(--border2);border-radius:5px;box-shadow:0 8px 24px rgba(0,0,0,.55);color:var(--text);min-width:190px;max-width:280px;white-space:normal;overflow:hidden;}
+.ispk-tip:before{display:none;}
+.ispk-tip .tip-bar{width:4px;flex-shrink:0;}
+.ispk-tip .tip-body{padding:7px 10px;}
+.ispk-tip .tip-title{font-weight:600;font-size:12px;margin-bottom:2px;}
+.ispk-tip .tip-sub{font-family:var(--mono);font-size:9.5px;color:var(--muted);line-height:1.5;}
 .legend-resize{
   position:absolute;top:0;left:0;width:18px;height:18px;cursor:nwse-resize;z-index:2;
   touch-action:none;border-top-left-radius:8px;opacity:.55;
@@ -679,6 +687,89 @@ header h1{font-size:13px;font-weight:600;letter-spacing:.03em;}
 .sel-mehr:hover{text-decoration:underline;}
 .access-check{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--dim);margin:-4px 0 12px;cursor:pointer;}
 .access-check input{accent-color:var(--blue);}
+
+/* ═══════════════════════════════════════════════════════════
+   APPLE-ARTIGES DESIGN (v46) — überschreibt nur das Aussehen
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --bg:#000;--panel:#1c1c1e;--panel2:#2c2c2e;--panel3:#3a3a3c;
+  --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);
+  --blue:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--yellow:#ffd60a;--teal:#64d2ff;--purple:#bf5af2;
+  --text:#f5f5f7;--dim:#a1a1a6;--muted:#8e8e93;
+  --mono:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --glass:rgba(28,28,30,.72);
+}
+*{letter-spacing:normal!important;-webkit-font-smoothing:antialiased;}
+body{font-feature-settings:'kern','liga';}
+b,strong,.popup-title,.ei-title{font-weight:600;}
+
+/* Kopfzeile: Milchglas */
+header{background:var(--glass)!important;backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid var(--border)!important;height:54px!important;}
+header h1{font-size:15px!important;font-weight:600!important;}
+.logo{background:rgba(255,255,255,.08)!important;border:none!important;color:var(--text)!important;border-radius:999px!important;padding:4px 11px!important;font-size:10.5px!important;font-weight:600!important;}
+.hdr-search{background:rgba(255,255,255,.08)!important;border:1px solid transparent!important;border-radius:10px!important;}
+.hdr-search:focus{background:rgba(255,255,255,.12)!important;border-color:var(--blue)!important;box-shadow:0 0 0 3px rgba(10,132,255,.25);}
+.feedback-btn,.reset-btn,.demo-btn,.rm-btn,.welcome-skip,.res-toggle,.res-export,.export-btn,.sel-dl,.sel-export,.sel-mehr,.sel-zurueck,.add-rule-btn,.rule-del,.month-act-btn,.region-quick-btn,.yr-all,.legend-toggle{
+  border-radius:999px!important;border:1px solid var(--border2)!important;background:rgba(255,255,255,.06)!important;transition:background .15s,transform .1s;}
+.feedback-btn:hover,.reset-btn:hover,.demo-btn:hover,.res-toggle:hover,.res-export:hover,.export-btn:hover,.add-rule-btn:hover,.rule-del:hover,.month-act-btn:hover,.region-quick-btn:hover{background:rgba(255,255,255,.13)!important;}
+button:active{transform:scale(.97);}
+
+/* Seitenleiste */
+.sidebar{background:var(--panel)!important;border-right:1px solid var(--border)!important;}
+.sec,.acc-sec{border-bottom:1px solid var(--border)!important;}
+.acc-hdr,.an-hdr{background:transparent!important;}
+.acc-hdr:hover,.an-hdr:hover{background:rgba(255,255,255,.04)!important;}
+.sec-label,.acc-hdr span:first-child{font-weight:600;}
+.stat,.sel-kpi,.dataset-bar,.query-preview,.rule,.first-rule-hint{border-radius:12px!important;border:1px solid var(--border)!important;background:var(--panel2)!important;}
+.stat-n{font-weight:600;}
+.stat{margin-bottom:6px!important;}
+.dataset-bar{margin:8px 10px!important;}
+
+/* Auswahl-Schalter */
+.year-btn,.month-btn,.country-btn,.org-btn{border-radius:999px!important;border:1px solid var(--border)!important;background:rgba(255,255,255,.06)!important;color:var(--dim)!important;transition:background .15s,color .15s;}
+.year-btn:hover,.month-btn:hover,.country-btn:hover{background:rgba(255,255,255,.12)!important;color:var(--text)!important;}
+.year-btn.active,.month-btn.active,.country-btn.active{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important;}
+.rule-select,.access-select,.feedback-textarea,.org-search,.search-box{border-radius:9px!important;background:var(--panel3)!important;border:1px solid var(--border)!important;}
+.rule-select:focus,.feedback-textarea:focus{border-color:var(--blue)!important;box-shadow:0 0 0 3px rgba(10,132,255,.25);}
+.rule-select option.opt-ok{background:#2c2c2e;color:#f5f5f7;}
+.rule-select option.opt-leer{background:#2c2c2e;color:#6e6e73;}
+
+/* Ereignisliste */
+.event-item{border-radius:10px!important;margin:2px 8px!important;border:none!important;}
+.event-item:hover{background:rgba(255,255,255,.06)!important;}
+.results-bar,.analysis-panel{background:var(--glass)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
+
+/* Karte: Legende, Zoom, Popups als Glas */
+.legend{background:var(--glass)!important;backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border:1px solid var(--border2)!important;border-right:none!important;border-bottom:none!important;border-radius:16px 0 0 0!important;box-shadow:0 8px 40px rgba(0,0,0,.5)!important;}
+.leaflet-control-attribution{background:var(--glass)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--border2)!important;border-top:none!important;border-right:none!important;}
+.leaflet-bar{border:none!important;border-radius:12px!important;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.45)!important;}
+.leaflet-bar a{background:var(--glass)!important;backdrop-filter:blur(20px);color:var(--text)!important;border-bottom:1px solid var(--border)!important;width:34px!important;height:34px!important;line-height:34px!important;}
+.leaflet-bar a:hover{background:rgba(255,255,255,.16)!important;}
+.leaflet-control-scale-line{background:var(--glass)!important;border-radius:6px;border-color:var(--muted)!important;color:var(--text)!important;}
+.leaflet-popup-content-wrapper{background:var(--glass)!important;backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border:1px solid var(--border2);border-radius:16px!important;box-shadow:0 12px 48px rgba(0,0,0,.6)!important;color:var(--text);}
+.leaflet-popup-tip{background:rgba(28,28,30,.85)!important;}
+.popup-badge,.popup-badge2{border-radius:999px!important;}
+.ispk-tip{background:var(--glass)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:12px!important;border:1px solid var(--border2)!important;}
+.marker-cluster div{box-shadow:0 2px 10px rgba(0,0,0,.45);}
+
+/* Dialoge */
+.access-overlay,.welcome-overlay,.upload-overlay{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+.access-card,.feedback-card,.welcome-card,.upload-box{background:var(--glass)!important;backdrop-filter:saturate(180%) blur(30px);-webkit-backdrop-filter:saturate(180%) blur(30px);border:1px solid var(--border2)!important;border-radius:20px!important;box-shadow:0 24px 80px rgba(0,0,0,.65)!important;}
+.access-btn,.upload-btn,.feedback-submit,.welcome-next,.access-request-btn,.sel-kette{border-radius:11px!important;font-weight:600!important;background:var(--blue)!important;color:#fff!important;border:none!important;}
+.access-btn:hover,.upload-btn:hover,.feedback-submit:hover,.welcome-next:hover{filter:brightness(1.12);background:var(--blue)!important;}
+.feedback-type-btn{border-radius:14px!important;border:1px solid var(--border)!important;background:rgba(255,255,255,.05)!important;}
+.feedback-type-btn:hover{background:rgba(255,255,255,.1)!important;}
+.spenden-box{border-radius:14px!important;background:rgba(255,255,255,.05)!important;border:1px solid var(--border)!important;}
+.spenden-btn{border-radius:999px!important;background:var(--blue)!important;color:#fff!important;padding:9px 22px!important;font-weight:600!important;}
+.sel-panel,.ui-hint,.serie-bar{border-radius:16px!important;background:var(--glass)!important;backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border:1px solid var(--border2)!important;box-shadow:0 12px 48px rgba(0,0,0,.55)!important;}
+.welcome-step-dot{border-radius:999px!important;}
+
+/* Dezente Scrollbalken */
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:999px;border:2px solid transparent;background-clip:padding-box;}
+::-webkit-scrollbar-track{background:transparent;}
 </style>
 </head>
 <body>
@@ -1525,6 +1616,20 @@ function adjustPopupPan() {
   if (Math.abs(dy) > 2) map.panBy([0, dy], { animate: true, duration: 0.55 });
 }
 
+function buildTooltip(d) {
+  const c = mColor(d.motiv_decoded);
+  const dat = d.datum instanceof Date ? d.datum.toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit', year:'numeric'}) : '';
+  const opfer = opferZahl(d);
+  const ort = [d.ort, d.land].filter(x => x && String(x).trim()).filter((x,i,a) => a.indexOf(x) === i).join(', ');
+  return `<div class="tip-bar" style="background:${c}"></div>
+    <div class="tip-body">
+      <div class="tip-title">${escHtml(ort)}</div>
+      <div class="tip-sub">${escHtml(dat)}${d.art_decoded && d.art_decoded !== '—' ? ' · ' + escHtml(d.art_decoded) : ''}</div>
+      <div class="tip-sub">${escHtml(d.motiv_decoded && d.motiv_decoded !== 'Nicht bekannt' ? d.motiv_decoded : 'Motivation: nicht bekannt')}</div>
+      <div class="tip-sub">${opfer ? opfer + ' Opfer' : 'keine Opfer erfasst'}${d.terroristische_gruppe ? ' · ' + escHtml(d.terroristische_gruppe) : ''}</div>
+    </div>`;
+}
+
 function buildPopup(d) {
   const c = mColor(d.motiv_decoded);
   const tg = (d.tote_ziv||0)+(d.tote_sk||0);
@@ -2235,6 +2340,27 @@ function addRule() {
 }
 function removeRule(id) { rules = rules.filter(r => r.id !== id); renderRules(); filterData(); }
 
+// Welche Werte sind in dieser Regel (bei den übrigen Einstellungen) noch möglich? → Anzahl je Wert
+function regelVerfuegbar(rule, ausser) {
+  const zaehl = {};
+  ALL_DATA.forEach(d => {
+    if (!(d.datum instanceof Date)) return;
+    if (ausser !== 'year' && rule.year !== 'all' && d.datum.getFullYear() !== rule.year) return;
+    for (const [k, [, feld]] of Object.entries(REGEL_FELDER)) {
+      if (k === ausser) continue;
+      if (rule[k] !== 'all' && d[feld] !== rule[k]) return;
+    }
+    const wert = ausser === 'year' ? d.datum.getFullYear() : d[REGEL_FELDER[ausser][1]];
+    if (wert == null || wert === '') return;
+    zaehl[wert] = (zaehl[wert] || 0) + 1;
+  });
+  return zaehl;
+}
+function optionHtml(wert, label, zaehl, gewaehlt) {
+  const n = zaehl[wert] || 0;
+  return `<option value="${escHtml(String(wert))}"${gewaehlt?' selected':''} class="${n?'opt-ok':'opt-leer'}">${escHtml(String(label))}${n?` (${n})`:''}</option>`;
+}
+
 function renderRules() {
   const wrap = document.getElementById('qb-wrap');
   wrap.innerHTML = '';
@@ -2255,16 +2381,18 @@ function renderRules() {
     const sr = document.createElement('div'); sr.className = 'rule-selects';
 
     const yrS = document.createElement('select'); yrS.className = 'rule-select';
+    const zJ = regelVerfuegbar(rule, 'year');
     yrS.innerHTML = '<option value="all">Alle Jahre</option>' +
-      ALL_YEARS.map(y => `<option value="${y}"${rule.year===y||rule.year===String(y)?'selected':''}>${y}</option>`).join('');
-    yrS.onchange = () => { rule.year = yrS.value === 'all' ? 'all' : parseInt(yrS.value); renderQueryPreview(); filterData(); };
+      ALL_YEARS.map(y => optionHtml(y, y, zJ, rule.year===y||rule.year===String(y))).join('');
+    yrS.onchange = () => { rule.year = yrS.value === 'all' ? 'all' : parseInt(yrS.value); renderRules(); renderQueryPreview(); filterData(); };
     sr.appendChild(yrS);
 
     Object.entries(REGEL_FELDER).forEach(([key, [name]]) => {
       const sel = document.createElement('select'); sel.className = 'rule-select';
+      const z = regelVerfuegbar(rule, key);
       sel.innerHTML = `<option value="all">Alle: ${name}</option>` +
-        regelOptionen(key).map(v => `<option value="${escHtml(v)}"${rule[key]===v?' selected':''}>${escHtml(v)}</option>`).join('');
-      sel.onchange = () => { rule[key] = sel.value; renderQueryPreview(); filterData(); };
+        regelOptionen(key).map(v => optionHtml(v, v, z, rule[key]===v)).join('');
+      sel.onchange = () => { rule[key] = sel.value; renderRules(); renderQueryPreview(); filterData(); };
       sr.appendChild(sel);
     });
     rEl.appendChild(sr);
@@ -2423,7 +2551,9 @@ function renderMarkers(data) {
     const icon = makeIcon(mColor(d.motiv_decoded), sz, isHighlighted, istGewaehlt);
     WELT_VERSATZ.forEach(versatz => {
     const m = L.marker([d.lat, d.lon + versatz], { icon })
-      .bindPopup(buildPopup(d), { maxWidth: 380, autoPan: false });
+      .bindPopup(buildPopup(d), { maxWidth: 380, autoPan: false })
+      .bindTooltip(buildTooltip(d), { direction: 'top', offset: [0, -(mSize(d)/2 + 4)], opacity: 1, className: 'ispk-tip' });
+    m.on('popupopen', () => m.closeTooltip());
     // Strg/Cmd+Klick soll KEIN Popup öffnen, sondern den Punkt zur Auswahl hinzufügen/entfernen:
     // den eingebauten Popup-Öffner durch eine Variante ersetzen, die diese Klicks ignoriert.
     const popupOeffner = m._openPopup;
@@ -4017,13 +4147,23 @@ function toggleSidebar() {
   const BASIS_BREITE = 210, MIN = 0.7, MAX = 1.9;
   let aktiv = false;
 
+  // Kartenverweis (Attribution) = exakt so breit wie die Legende → ein gemeinsamer Block
+  function syncAttribution() {
+    const at = document.querySelector('.leaflet-control-attribution');
+    if (at) at.style.setProperty('width', lg.getBoundingClientRect().width + 'px', 'important');
+    if (at) lg.style.bottom = (at.offsetHeight / (parseFloat(lg.style.zoom) || 1)) + 'px'; // lückenlos auf dem Kartenverweis
+  }
+  window.addEventListener('resize', syncAttribution);
+  setTimeout(syncAttribution, 0);
+
   function setzeSkala(s) {
     s = Math.max(MIN, Math.min(MAX, s));
     lg.style.zoom = s;
+    syncAttribution();
     // nicht höher werden lassen als der sichtbare Bereich
     const h = lg.getBoundingClientRect().height;
     const maxH = window.innerHeight - 120;
-    if (h > maxH) { s = Math.max(MIN, s * maxH / h); lg.style.zoom = s; }
+    if (h > maxH) { s = Math.max(MIN, s * maxH / h); lg.style.zoom = s; syncAttribution(); }
     try { localStorage.setItem('ispk_legend_scale', String(s)); } catch (e) {}
   }
 
